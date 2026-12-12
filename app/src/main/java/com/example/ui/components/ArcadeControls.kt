@@ -1,8 +1,10 @@
 package com.example.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -14,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -40,7 +41,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
@@ -55,6 +59,7 @@ import com.example.ui.theme.ArcadeSurfaceElevated
 import com.example.ui.theme.InkyCyan
 import com.example.ui.theme.MazeBlueGlow
 import com.example.ui.theme.PacYellow
+import kotlin.math.abs
 
 @Composable
 fun ArcadeDPad(
@@ -65,76 +70,119 @@ fun ArcadeDPad(
 ) {
     val buttonSize = when (dpadSize) {
         DPadSize.COMPACT -> 48.dp
-        DPadSize.MEDIUM -> 56.dp
-        DPadSize.LARGE -> 64.dp
+        DPadSize.MEDIUM -> 54.dp
+        DPadSize.LARGE -> 62.dp
     }
     val gap = when (dpadSize) {
-        DPadSize.COMPACT -> 6.dp
-        DPadSize.MEDIUM -> 8.dp
-        DPadSize.LARGE -> 10.dp
+        DPadSize.COMPACT -> 5.dp
+        DPadSize.MEDIUM -> 7.dp
+        DPadSize.LARGE -> 9.dp
     }
+    val density = LocalDensity.current
+    val slideThresholdPx = remember(density) { with(density) { 10.dp.toPx() } }
 
-    Column(
-        modifier = modifier.testTag("arcade_dpad"),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(gap)
+    // Sculpted circular joypad dock supporting both discrete button taps and continuous thumb-slide steering
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(28.dp))
+            .background(
+                Brush.radialGradient(
+                    colors = listOf(ArcadeSurfaceElevated, ArcadeSurface)
+                )
+            )
+            .border(1.5.dp, ArcadeBorder, RoundedCornerShape(28.dp))
+            .padding(10.dp)
+            .testTag("arcade_dpad")
+            .pointerInput(slideThresholdPx) {
+                var accumX = 0f
+                var accumY = 0f
+                detectDragGestures(
+                    onDragStart = {
+                        accumX = 0f
+                        accumY = 0f
+                    },
+                    onDrag = { change, dragAmount ->
+                        change.consume()
+                        accumX += dragAmount.x
+                        accumY += dragAmount.y
+                        if (abs(accumX) > slideThresholdPx || abs(accumY) > slideThresholdPx) {
+                            val dir = if (abs(accumX) > abs(accumY)) {
+                                if (accumX > 0) Direction.RIGHT else Direction.LEFT
+                            } else {
+                                if (accumY > 0) Direction.DOWN else Direction.UP
+                            }
+                            onDirectionPress(dir)
+                            accumX = 0f
+                            accumY = 0f
+                        }
+                    }
+                )
+            },
+        contentAlignment = Alignment.Center
     ) {
-        DPadKeyButton(
-            icon = Icons.Rounded.KeyboardArrowUp,
-            contentDescription = stringResource(R.string.dpad_up),
-            isHighlighted = activeDirection == Direction.UP,
-            size = buttonSize,
-            testTag = "dpad_up_button",
-            onClick = { onDirectionPress(Direction.UP) }
-        )
-
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(gap),
-            verticalAlignment = Alignment.CenterVertically
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(gap)
         ) {
             DPadKeyButton(
-                icon = Icons.Rounded.KeyboardArrowLeft,
-                contentDescription = stringResource(R.string.dpad_left),
-                isHighlighted = activeDirection == Direction.LEFT,
+                icon = Icons.Rounded.KeyboardArrowUp,
+                contentDescription = stringResource(R.string.dpad_up),
+                isHighlighted = activeDirection == Direction.UP,
                 size = buttonSize,
-                testTag = "dpad_left_button",
-                onClick = { onDirectionPress(Direction.LEFT) }
+                testTag = "dpad_up_button",
+                onClick = { onDirectionPress(Direction.UP) }
             )
 
-            Box(
-                modifier = Modifier
-                    .size(buttonSize)
-                    .clip(CircleShape)
-                    .background(ArcadeSurface)
-                    .border(1.5.dp, ArcadeBorder, CircleShape),
-                contentAlignment = Alignment.Center
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(gap),
+                verticalAlignment = Alignment.CenterVertically
             ) {
+                @Suppress("DEPRECATION")
+                DPadKeyButton(
+                    icon = Icons.Rounded.KeyboardArrowLeft,
+                    contentDescription = stringResource(R.string.dpad_left),
+                    isHighlighted = activeDirection == Direction.LEFT,
+                    size = buttonSize,
+                    testTag = "dpad_left_button",
+                    onClick = { onDirectionPress(Direction.LEFT) }
+                )
+
                 Box(
                     modifier = Modifier
-                        .size(buttonSize * 0.34f)
+                        .size(buttonSize * 0.85f)
                         .clip(CircleShape)
-                        .background(PacYellow.copy(alpha = 0.85f))
+                        .background(ArcadeSurface)
+                        .border(1.5.dp, ArcadeBorder, CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(buttonSize * 0.32f)
+                            .clip(CircleShape)
+                            .background(PacYellow.copy(alpha = 0.9f))
+                    )
+                }
+
+                @Suppress("DEPRECATION")
+                DPadKeyButton(
+                    icon = Icons.Rounded.KeyboardArrowRight,
+                    contentDescription = stringResource(R.string.dpad_right),
+                    isHighlighted = activeDirection == Direction.RIGHT,
+                    size = buttonSize,
+                    testTag = "dpad_right_button",
+                    onClick = { onDirectionPress(Direction.RIGHT) }
                 )
             }
 
             DPadKeyButton(
-                icon = Icons.Rounded.KeyboardArrowRight,
-                contentDescription = stringResource(R.string.dpad_right),
-                isHighlighted = activeDirection == Direction.RIGHT,
+                icon = Icons.Rounded.KeyboardArrowDown,
+                contentDescription = stringResource(R.string.dpad_down),
+                isHighlighted = activeDirection == Direction.DOWN,
                 size = buttonSize,
-                testTag = "dpad_right_button",
-                onClick = { onDirectionPress(Direction.RIGHT) }
+                testTag = "dpad_down_button",
+                onClick = { onDirectionPress(Direction.DOWN) }
             )
         }
-
-        DPadKeyButton(
-            icon = Icons.Rounded.KeyboardArrowDown,
-            contentDescription = stringResource(R.string.dpad_down),
-            isHighlighted = activeDirection == Direction.DOWN,
-            size = buttonSize,
-            testTag = "dpad_down_button",
-            onClick = { onDirectionPress(Direction.DOWN) }
-        )
     }
 }
 
@@ -163,9 +211,9 @@ private fun DPadKeyButton(
         modifier = Modifier
             .size(size)
             .minimumInteractiveComponentSize()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(bgColor)
-            .border(1.5.dp, borderColor, RoundedCornerShape(14.dp))
+            .border(1.5.dp, borderColor, RoundedCornerShape(16.dp))
             .testTag(testTag)
             .clickable(
                 interactionSource = interactionSource,
@@ -178,7 +226,7 @@ private fun DPadKeyButton(
             imageVector = icon,
             contentDescription = contentDescription,
             tint = if (pressed || isHighlighted) PacYellow else MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.size(size * 0.6f)
+            modifier = Modifier.size(size * 0.62f)
         )
     }
 }
@@ -205,7 +253,7 @@ fun ArcadeQuickDeck(
     ) {
         DeckChipButton(
             icon = if (phase == GamePhase.PAUSED) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
-            label = if (phase == GamePhase.PAUSED) stringResource(R.string.action_resume) else "PAUSE",
+            label = if (phase == GamePhase.PAUSED) "PLAY" else "PAUSE",
             active = phase == GamePhase.PAUSED,
             enabled = canPause,
             testTag = "deck_pause_button",
@@ -264,12 +312,12 @@ private fun DeckChipButton(
         modifier = Modifier
             .minimumInteractiveComponentSize()
             .height(48.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(14.dp))
             .testTag(testTag)
             .clickable(enabled = enabled, onClick = onClick),
         color = if (active) ArcadeSurfaceElevated else ArcadeSurface,
-        shape = RoundedCornerShape(12.dp),
-        border = androidx.compose.foundation.BorderStroke(
+        shape = RoundedCornerShape(14.dp),
+        border = BorderStroke(
             width = 1.dp,
             color = if (active) InkyCyan else ArcadeBorder
         )

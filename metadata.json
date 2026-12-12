@@ -1,6 +1,6 @@
 {
-  "name": "Pac-Man",
-  "description": "Classic arcade Pac-Man game with authentic maze navigation, four distinct ghost AI personalities, power pellets, bonus fruits, synthesized retro sound effects, and customizable touch controls.",
+  "name": "Arcade Hub",
+  "description": "Multi-game neon arcade collection featuring full working Pac-Man, Chess, Flappy Neon, Tic-Tac-Toe, Neon Run, and Turbo Car Race with 60fps animations, animated GIF previews, and synthesized 8-bit audio.",
   "requestFramePermissions": [],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"

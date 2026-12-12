@@ -2,25 +2,25 @@ package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-val ArcadeBlack = Color(0xFF060814)
-val ArcadeSurface = Color(0xFF0E1328)
-val ArcadeSurfaceElevated = Color(0xFF171F3D)
-val ArcadeBorder = Color(0xFF283566)
+val ArcadeBlack = Color(0xFF04060F)
+val ArcadeSurface = Color(0xFF0B1024)
+val ArcadeSurfaceElevated = Color(0xFF131B38)
+val ArcadeBorder = Color(0xFF243368)
 
 val PacYellow = Color(0xFFFFD600)
-val PacYellowBright = Color(0xFFFFEA5C)
-val MazeBlue = Color(0xFF2142FF)
-val MazeBlueGlow = Color(0xFF4F78FF)
+val PacYellowBright = Color(0xFFFFEE75)
+val MazeBlue = Color(0xFF1D3BFF)
+val MazeBlueGlow = Color(0xFF5B86FF)
 val PelletPeach = Color(0xFFFFD9B3)
 val PowerPelletWhite = Color(0xFFFFFFFF)
-val GhostGatePink = Color(0xFFFFB8DE)
+val GhostGatePink = Color(0xFFFF9BD2)
 
-val BlinkyRed = Color(0xFFFF1F2D)
-val PinkyPink = Color(0xFFFFB8FF)
+val BlinkyRed = Color(0xFFFF2438)
+val PinkyPink = Color(0xFFFFA8F2)
 val InkyCyan = Color(0xFF00F0FF)
 val ClydeOrange = Color(0xFFFF9F1C)
-val FrightenedBlue = Color(0xFF1E3EFF)
-val FrightenedFlashWhite = Color(0xFFF4F6FF)
+val FrightenedBlue = Color(0xFF2146FF)
+val FrightenedFlashWhite = Color(0xFFF4F7FF)
 val GhostEyeWhite = Color(0xFFFFFFFF)
 val GhostPupilBlue = Color(0xFF0D2899)
 

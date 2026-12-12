@@ -135,6 +135,54 @@ class RetroSoundEngine {
         )
     }
 
+    fun playJump() {
+        playSequenceAsync(
+            steps = listOf(ToneStep(290.0, 680.0, 75, 0.18)),
+            interruptCurrent = false
+        )
+    }
+
+    fun playPoint() {
+        playSequenceAsync(
+            steps = listOf(
+                ToneStep(680.0, 680.0, 45, 0.18),
+                ToneStep(1020.0, 1020.0, 70, 0.20)
+            ),
+            interruptCurrent = false
+        )
+    }
+
+    fun playClick() {
+        playSequenceAsync(
+            steps = listOf(ToneStep(440.0, 520.0, 40, 0.16)),
+            interruptCurrent = false
+        )
+    }
+
+    fun playCheck() {
+        playSequenceAsync(
+            steps = listOf(
+                ToneStep(587.33, 587.33, 60, 0.22),
+                ToneStep(880.0, 880.0, 95, 0.24)
+            ),
+            interruptCurrent = true
+        )
+    }
+
+    fun playWin() {
+        playLevelClear()
+    }
+
+    fun playCrash() {
+        playSequenceAsync(
+            steps = listOf(
+                ToneStep(280.0, 110.0, 150, 0.24),
+                ToneStep(140.0, 75.0, 140, 0.22)
+            ),
+            interruptCurrent = true
+        )
+    }
+
     private data class ToneStep(
         val startHz: Double,
         val endHz: Double,
@@ -150,7 +198,6 @@ class RetroSoundEngine {
         val enqueuedAt = System.currentTimeMillis()
         executor.execute {
             if (!enabled || released) return@execute
-            // Drop stale queued low-priority sounds to prevent audio backlog
             if (!interruptCurrent && System.currentTimeMillis() - enqueuedAt > 120L) {
                 return@execute
             }

@@ -10,7 +10,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -21,15 +20,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
@@ -41,21 +42,15 @@ import androidx.compose.ui.unit.sp
 import com.example.game.BonusFruitState
 import com.example.game.ClassicMaze
 import com.example.game.Direction
-import com.example.game.FruitType
 import com.example.game.GamePhase
 import com.example.game.GameUiState
 import com.example.game.GhostMode
 import com.example.game.GhostState
-import com.example.game.GhostType
 import com.example.game.TileType
 import com.example.ui.theme.ArcadeBlack
 import com.example.ui.theme.ArcadeBorder
 import com.example.ui.theme.ArcadePixelFont
 import com.example.ui.theme.BlinkyRed
-import com.example.ui.theme.BonusCherryRed
-import com.example.ui.theme.BonusGold
-import com.example.ui.theme.BonusGreenLeaf
-import com.example.ui.theme.ClydeOrange
 import com.example.ui.theme.FrightenedBlue
 import com.example.ui.theme.FrightenedFlashWhite
 import com.example.ui.theme.GhostEyeWhite
@@ -66,7 +61,6 @@ import com.example.ui.theme.MazeBlue
 import com.example.ui.theme.MazeBlueGlow
 import com.example.ui.theme.PacYellow
 import com.example.ui.theme.PelletPeach
-import com.example.ui.theme.PinkyPink
 import com.example.ui.theme.PowerPelletWhite
 import kotlin.math.abs
 import kotlin.math.sin
@@ -98,17 +92,23 @@ fun MazeCanvas(
     )
 
     val textMeasurer = rememberTextMeasurer()
-    val density = androidx.compose.ui.platform.LocalDensity.current
+    val density = LocalDensity.current
     val swipeThresholdPx = remember(density) { with(density) { 18.dp.toPx() } }
     var dragX by remember { mutableFloatStateOf(0f) }
     var dragY by remember { mutableFloatStateOf(0f) }
 
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(ArcadeBlack)
-            .border(2.dp, ArcadeBorder, RoundedCornerShape(14.dp))
-            .padding(4.dp)
+            .border(
+                width = 2.dp,
+                brush = Brush.verticalGradient(
+                    colors = listOf(MazeBlueGlow.copy(alpha = 0.7f), ArcadeBorder, MazeBlueGlow.copy(alpha = 0.5f))
+                ),
+                shape = RoundedCornerShape(16.dp)
+            )
+            .padding(5.dp)
             .testTag("maze_canvas")
             .pointerInput(swipeThresholdPx) {
                 detectDragGestures(
@@ -201,7 +201,7 @@ private fun DrawScope.drawMazeTiles(
     wallHighlight: Color,
     pelletPulse: Float
 ) {
-    val wallStroke = (minOf(cellW, cellH) * 0.24f).coerceAtLeast(1.8f)
+    val wallStroke = (minOf(cellW, cellH) * 0.22f).coerceAtLeast(1.8f)
 
     for (r in 0 until ClassicMaze.ROWS) {
         for (c in 0 until ClassicMaze.COLS) {
@@ -219,16 +219,16 @@ private fun DrawScope.drawMazeTiles(
                     val rightWall = c < ClassicMaze.COLS - 1 && grid[r][c + 1] == TileType.WALL
 
                     drawRect(
-                        color = wallColor.copy(alpha = 0.20f),
-                        topLeft = Offset(left + cellW * 0.08f, top + cellH * 0.08f),
-                        size = Size(cellW * 0.84f, cellH * 0.84f)
+                        color = wallColor.copy(alpha = 0.22f),
+                        topLeft = Offset(left + cellW * 0.06f, top + cellH * 0.06f),
+                        size = Size(cellW * 0.88f, cellH * 0.88f)
                     )
 
                     if (!upWall) {
                         drawLine(
                             color = wallHighlight,
-                            start = Offset(left + cellW * 0.1f, top + cellH * 0.15f),
-                            end = Offset(left + cellW * 0.9f, top + cellH * 0.15f),
+                            start = Offset(left + cellW * 0.08f, top + cellH * 0.16f),
+                            end = Offset(left + cellW * 0.92f, top + cellH * 0.16f),
                             strokeWidth = wallStroke,
                             cap = StrokeCap.Round
                         )
@@ -236,8 +236,8 @@ private fun DrawScope.drawMazeTiles(
                     if (!downWall) {
                         drawLine(
                             color = wallHighlight,
-                            start = Offset(left + cellW * 0.1f, top + cellH * 0.85f),
-                            end = Offset(left + cellW * 0.9f, top + cellH * 0.85f),
+                            start = Offset(left + cellW * 0.08f, top + cellH * 0.84f),
+                            end = Offset(left + cellW * 0.92f, top + cellH * 0.84f),
                             strokeWidth = wallStroke,
                             cap = StrokeCap.Round
                         )
@@ -245,8 +245,8 @@ private fun DrawScope.drawMazeTiles(
                     if (!leftWall) {
                         drawLine(
                             color = wallHighlight,
-                            start = Offset(left + cellW * 0.15f, top + cellH * 0.1f),
-                            end = Offset(left + cellW * 0.15f, top + cellH * 0.9f),
+                            start = Offset(left + cellW * 0.16f, top + cellH * 0.08f),
+                            end = Offset(left + cellW * 0.16f, top + cellH * 0.92f),
                             strokeWidth = wallStroke,
                             cap = StrokeCap.Round
                         )
@@ -254,8 +254,8 @@ private fun DrawScope.drawMazeTiles(
                     if (!rightWall) {
                         drawLine(
                             color = wallHighlight,
-                            start = Offset(left + cellW * 0.85f, top + cellH * 0.1f),
-                            end = Offset(left + cellW * 0.85f, top + cellH * 0.9f),
+                            start = Offset(left + cellW * 0.84f, top + cellH * 0.08f),
+                            end = Offset(left + cellW * 0.84f, top + cellH * 0.92f),
                             strokeWidth = wallStroke,
                             cap = StrokeCap.Round
                         )
@@ -267,7 +267,7 @@ private fun DrawScope.drawMazeTiles(
                         color = GhostGatePink,
                         start = Offset(left, cy),
                         end = Offset(left + cellW, cy),
-                        strokeWidth = (cellH * 0.25f).coerceAtLeast(2f),
+                        strokeWidth = (cellH * 0.26f).coerceAtLeast(2f),
                         cap = StrokeCap.Butt
                     )
                 }
@@ -284,8 +284,8 @@ private fun DrawScope.drawMazeTiles(
                 TileType.POWER_PELLET -> {
                     val radius = minOf(cellW, cellH) * 0.36f * pelletPulse
                     drawCircle(
-                        color = PowerPelletWhite.copy(alpha = 0.28f),
-                        radius = radius * 1.45f,
+                        color = InkyCyan.copy(alpha = 0.26f),
+                        radius = radius * 1.65f,
                         center = Offset(cx, cy)
                     )
                     drawCircle(
@@ -319,6 +319,13 @@ private fun DrawScope.drawPacMan(
         Direction.LEFT -> 180f
         Direction.UP -> 270f
     }
+
+    // Subtle neon halo behind Pac-Man
+    drawCircle(
+        color = PacYellow.copy(alpha = 0.16f),
+        radius = radius * 1.38f,
+        center = Offset(cx, cy)
+    )
 
     drawArc(
         color = PacYellow,
@@ -372,15 +379,16 @@ private fun DrawScope.drawGhost(
     val bodyColor = when {
         isFrightened && flashingWhite -> FrightenedFlashWhite
         isFrightened -> FrightenedBlue
-        else -> when (ghost.type) {
-            GhostType.BLINKY -> BlinkyRed
-            GhostType.PINKY -> PinkyPink
-            GhostType.INKY -> InkyCyan
-            GhostType.CLYDE -> ClydeOrange
-        }
+        else -> ghostColorFor(ghost.type)
     }
 
     if (!isEaten) {
+        drawCircle(
+            color = bodyColor.copy(alpha = 0.16f),
+            radius = r * 1.35f,
+            center = Offset(cx, cy)
+        )
+
         val left = cx - r
         val right = cx + r
         val top = cy - r
@@ -390,7 +398,7 @@ private fun DrawScope.drawGhost(
         val path = Path().apply {
             moveTo(left, cy)
             arcTo(
-                rect = androidx.compose.ui.geometry.Rect(left, top, right, top + r * 2f),
+                rect = Rect(left, top, right, top + r * 2f),
                 startAngleDegrees = 180f,
                 sweepAngleDegrees = 180f,
                 forceMoveTo = false
@@ -416,7 +424,6 @@ private fun DrawScope.drawGhost(
         drawCircle(color = eyeColor, radius = eyeR, center = Offset(cx - r * 0.34f, cy - r * 0.16f))
         drawCircle(color = eyeColor, radius = eyeR, center = Offset(cx + r * 0.34f, cy - r * 0.16f))
 
-        // Wavy frightened mouth
         val mouthPath = Path().apply {
             val yM = cy + r * 0.28f
             moveTo(cx - r * 0.52f, yM)
@@ -468,47 +475,7 @@ private fun DrawScope.drawBonusFruit(
     val cx = (fruit.x + 0.5f) * cellW
     val cy = (fruit.y + 0.5f) * cellH
     val r = minOf(cellW, cellH) * 0.52f
-
-    when (fruit.type) {
-        FruitType.CHERRY -> {
-            drawLine(
-                color = BonusGreenLeaf,
-                start = Offset(cx - r * 0.25f, cy + r * 0.15f),
-                end = Offset(cx + r * 0.15f, cy - r * 0.7f),
-                strokeWidth = (r * 0.18f).coerceAtLeast(1.8f),
-                cap = StrokeCap.Round
-            )
-            drawLine(
-                color = BonusGreenLeaf,
-                start = Offset(cx + r * 0.35f, cy + r * 0.2f),
-                end = Offset(cx + r * 0.15f, cy - r * 0.7f),
-                strokeWidth = (r * 0.18f).coerceAtLeast(1.8f),
-                cap = StrokeCap.Round
-            )
-            drawCircle(color = BonusCherryRed, radius = r * 0.42f, center = Offset(cx - r * 0.3f, cy + r * 0.28f))
-            drawCircle(color = BonusCherryRed, radius = r * 0.42f, center = Offset(cx + r * 0.35f, cy + r * 0.32f))
-        }
-        FruitType.STRAWBERRY, FruitType.APPLE -> {
-            drawCircle(color = BonusCherryRed, radius = r * 0.68f, center = Offset(cx, cy + r * 0.08f))
-            drawRoundRect(
-                color = BonusGreenLeaf,
-                topLeft = Offset(cx - r * 0.35f, cy - r * 0.7f),
-                size = Size(r * 0.7f, r * 0.28f),
-                cornerRadius = CornerRadius(4f, 4f)
-            )
-        }
-        FruitType.ORANGE -> {
-            drawCircle(color = ClydeOrange, radius = r * 0.68f, center = Offset(cx, cy + r * 0.05f))
-            drawCircle(color = BonusGreenLeaf, radius = r * 0.22f, center = Offset(cx + r * 0.1f, cy - r * 0.62f))
-        }
-        FruitType.MELON -> {
-            drawCircle(color = BonusGreenLeaf, radius = r * 0.72f, center = Offset(cx, cy))
-        }
-        else -> {
-            drawCircle(color = BonusGold, radius = r * 0.65f, center = Offset(cx, cy))
-            drawCircle(color = InkyCyan, radius = r * 0.28f, center = Offset(cx, cy))
-        }
-    }
+    drawFruitVector(fruitType = fruit.type, cx = cx, cy = cy, radius = r)
 }
 
 private fun DrawScope.drawFloatingScores(

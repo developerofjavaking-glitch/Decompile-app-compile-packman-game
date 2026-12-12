@@ -1,6 +1,7 @@
 package com.example.game
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -69,5 +70,27 @@ class PacManMazeTest {
         assertEquals(FruitType.CHERRY, FruitType.forLevel(1))
         assertEquals(FruitType.STRAWBERRY, FruitType.forLevel(2))
         assertEquals(FruitType.KEY, FruitType.forLevel(15))
+    }
+
+    @Test
+    fun engineMovesPacManEatsDotsAndRoundTripsSnapshot() {
+        val engine = PacManEngine()
+        var (state, events) = engine.startNewGame(engine.createInitialState())
+        assertTrue(events.contains(EngineEvent.INTRO))
+        assertEquals(GamePhase.READY, state.phase)
+
+        // Advance past READY phase
+        repeat(100) {
+            state = engine.step(state, 0.02f).first
+        }
+        assertEquals(GamePhase.PLAYING, state.phase)
+        assertTrue("Pac-Man should earn points after moving left over dots", state.score > 0)
+        assertTrue(state.pelletsRemaining < state.totalPellets)
+
+        val snapshot = engine.exportSnapshot(state)
+        val restored = engine.loadSnapshot(snapshot, engine.createInitialState())
+        assertNotNull(restored)
+        assertEquals(state.score, restored!!.score)
+        assertEquals(state.pelletsRemaining, restored.pelletsRemaining)
     }
 }

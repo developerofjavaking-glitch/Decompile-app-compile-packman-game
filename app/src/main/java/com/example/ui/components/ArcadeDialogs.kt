@@ -2,10 +2,8 @@ package com.example.ui.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -13,14 +11,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Save
@@ -31,7 +26,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -45,7 +39,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -59,171 +52,8 @@ import com.example.ui.theme.ArcadeBorder
 import com.example.ui.theme.ArcadeSurface
 import com.example.ui.theme.ArcadeSurfaceElevated
 import com.example.ui.theme.BlinkyRed
-import com.example.ui.theme.ClydeOrange
 import com.example.ui.theme.InkyCyan
-import com.example.ui.theme.MazeBlueGlow
 import com.example.ui.theme.PacYellow
-import com.example.ui.theme.PinkyPink
-
-@Composable
-fun TitleAttractOverlay(
-    highScore: Int,
-    hasSavedState: Boolean,
-    onStartGame: () -> Unit,
-    onLoadSaved: () -> Unit,
-    onOpenSettings: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Surface(
-        modifier = modifier
-            .widthIn(max = 360.dp)
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp),
-        shape = RoundedCornerShape(20.dp),
-        color = ArcadeSurface.copy(alpha = 0.95f),
-        border = BorderStroke(2.dp, MazeBlueGlow)
-    ) {
-        Column(
-            modifier = Modifier
-                .padding(20.dp)
-                .verticalScroll(rememberScrollState()),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            Text(
-                text = stringResource(R.string.title_arcade_cabinet),
-                style = MaterialTheme.typography.displayLarge,
-                color = PacYellow,
-                textAlign = TextAlign.Center
-            )
-            Text(
-                text = stringResource(R.string.subtitle_arcade_cabinet),
-                style = MaterialTheme.typography.labelLarge,
-                color = InkyCyan,
-                textAlign = TextAlign.Center
-            )
-
-            if (highScore > 0) {
-                Surface(
-                    shape = RoundedCornerShape(10.dp),
-                    color = ArcadeSurfaceElevated,
-                    border = BorderStroke(1.dp, ArcadeBorder)
-                ) {
-                    Text(
-                        text = "${stringResource(R.string.hud_high_score_label)}: $highScore",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = PacYellow,
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
-                    )
-                }
-            }
-
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(ArcadeBlack.copy(alpha = 0.65f))
-                    .border(1.dp, ArcadeBorder, RoundedCornerShape(12.dp))
-                    .padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Text(
-                    text = stringResource(R.string.how_to_play_title),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                GhostLegendRow(color = BlinkyRed, text = stringResource(R.string.ghost_blinky_desc))
-                GhostLegendRow(color = PinkyPink, text = stringResource(R.string.ghost_pinky_desc))
-                GhostLegendRow(color = InkyCyan, text = stringResource(R.string.ghost_inky_desc))
-                GhostLegendRow(color = ClydeOrange, text = stringResource(R.string.ghost_clyde_desc))
-                HorizontalDivider(color = ArcadeBorder)
-                Text(
-                    text = stringResource(R.string.scoring_summary),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-
-            Button(
-                onClick = onStartGame,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(52.dp)
-                    .testTag("start_game_button"),
-                shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = PacYellow,
-                    contentColor = ArcadeBlack
-                )
-            ) {
-                Icon(Icons.Rounded.PlayArrow, contentDescription = null)
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = stringResource(R.string.action_start_game),
-                    style = MaterialTheme.typography.labelLarge
-                )
-            }
-
-            if (hasSavedState) {
-                OutlinedButton(
-                    onClick = onLoadSaved,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(48.dp)
-                        .testTag("continue_saved_button"),
-                    shape = RoundedCornerShape(14.dp),
-                    border = BorderStroke(1.5.dp, InkyCyan)
-                ) {
-                    Icon(Icons.Rounded.UploadFile, contentDescription = null, tint = InkyCyan)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = stringResource(R.string.action_continue_saved),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = InkyCyan
-                    )
-                }
-            }
-
-            OutlinedButton(
-                onClick = onOpenSettings,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp)
-                    .testTag("title_settings_button"),
-                shape = RoundedCornerShape(14.dp),
-                border = BorderStroke(1.dp, ArcadeBorder)
-            ) {
-                Icon(Icons.Rounded.Settings, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface)
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = stringResource(R.string.action_settings),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun GhostLegendRow(color: Color, text: String) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        Box(
-            modifier = Modifier
-                .size(12.dp)
-                .clip(CircleShape)
-                .background(color)
-        )
-        Text(
-            text = text,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-    }
-}
 
 @Composable
 fun PauseOverlayCard(
@@ -232,6 +62,7 @@ fun PauseOverlayCard(
     onLoadState: () -> Unit,
     hasSavedState: Boolean,
     onRestart: () -> Unit,
+    onBackToTitle: () -> Unit,
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -240,7 +71,7 @@ fun PauseOverlayCard(
             .widthIn(max = 320.dp)
             .fillMaxWidth()
             .padding(horizontal = 20.dp),
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(22.dp),
         color = ArcadeSurface.copy(alpha = 0.96f),
         border = BorderStroke(2.dp, PacYellow)
     ) {
@@ -306,22 +137,44 @@ fun PauseOverlayCard(
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(stringResource(R.string.action_settings), style = MaterialTheme.typography.titleMedium)
             }
-            OutlinedButton(
-                onClick = onRestart,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp)
-                    .testTag("pause_restart_button"),
-                shape = RoundedCornerShape(12.dp),
-                border = BorderStroke(1.dp, BlinkyRed)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Icon(Icons.Rounded.Refresh, contentDescription = null, tint = BlinkyRed)
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = stringResource(R.string.action_restart),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = BlinkyRed
-                )
+                OutlinedButton(
+                    onClick = onBackToTitle,
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(48.dp)
+                        .testTag("pause_title_button"),
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(1.dp, ArcadeBorder)
+                ) {
+                    Icon(Icons.Rounded.Home, contentDescription = null, tint = InkyCyan)
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = "HOME",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = InkyCyan
+                    )
+                }
+                OutlinedButton(
+                    onClick = onRestart,
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(48.dp)
+                        .testTag("pause_restart_button"),
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(1.dp, BlinkyRed)
+                ) {
+                    Icon(Icons.Rounded.Refresh, contentDescription = null, tint = BlinkyRed)
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = "RESET",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = BlinkyRed
+                    )
+                }
             }
         }
     }
@@ -334,6 +187,7 @@ fun GameOverOverlayCard(
     level: Int,
     isNewHighScore: Boolean,
     onPlayAgain: () -> Unit,
+    onBackToTitle: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Surface(
@@ -341,7 +195,7 @@ fun GameOverOverlayCard(
             .widthIn(max = 320.dp)
             .fillMaxWidth()
             .padding(horizontal = 20.dp),
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(22.dp),
         color = ArcadeSurface.copy(alpha = 0.96f),
         border = BorderStroke(2.dp, BlinkyRed)
     ) {
@@ -375,7 +229,7 @@ fun GameOverOverlayCard(
                 color = MaterialTheme.colorScheme.onSurface
             )
             Text(
-                text = "${stringResource(R.string.hud_high_score_label)}: $highScore  •  LVL $level",
+                text = "${stringResource(R.string.hud_high_score_label)}: $highScore  •  ${stringResource(R.string.hud_level_label)} $level",
                 style = MaterialTheme.typography.bodyMedium,
                 color = InkyCyan
             )
@@ -392,6 +246,23 @@ fun GameOverOverlayCard(
                 Icon(Icons.Rounded.Refresh, contentDescription = null)
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(stringResource(R.string.action_play_again), style = MaterialTheme.typography.labelLarge)
+            }
+            OutlinedButton(
+                onClick = onBackToTitle,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp)
+                    .testTag("gameover_title_button"),
+                shape = RoundedCornerShape(14.dp),
+                border = BorderStroke(1.dp, ArcadeBorder)
+            ) {
+                Icon(Icons.Rounded.Home, contentDescription = null, tint = InkyCyan)
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = stringResource(R.string.action_back_to_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = InkyCyan
+                )
             }
         }
     }

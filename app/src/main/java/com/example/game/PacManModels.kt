@@ -16,11 +16,11 @@ enum class Direction(val dx: Int, val dy: Int) {
     }
 }
 
-enum class GhostType {
-    BLINKY,
-    PINKY,
-    INKY,
-    CLYDE
+enum class GhostType(val displayName: String, val nickname: String) {
+    BLINKY("Blinky", "Shadow"),
+    PINKY("Pinky", "Speedy"),
+    INKY("Inky", "Bashful"),
+    CLYDE("Clyde", "Pokey")
 }
 
 enum class GhostMode {
@@ -129,6 +129,18 @@ data class ArcadeSettings(
     val fastForward: Boolean = false
 )
 
+enum class EngineEvent {
+    INTRO,
+    WAKA_HIGH,
+    WAKA_LOW,
+    POWER_PELLET,
+    EAT_GHOST,
+    EAT_FRUIT,
+    EXTRA_LIFE,
+    PLAYER_DEATH,
+    LEVEL_CLEAR
+}
+
 data class GameUiState(
     val phase: GamePhase = GamePhase.TITLE,
     val score: Int = 0,
@@ -145,7 +157,15 @@ data class GameUiState(
     val levelFlashWhite: Boolean = false,
     val pelletsRemaining: Int = 0,
     val totalPellets: Int = 0,
+    val frightenedRemainingSeconds: Float = 0f,
+    val frightenedMaxSeconds: Float = 6.5f,
     val settings: ArcadeSettings = ArcadeSettings(),
     val hasSavedState: Boolean = false,
     val statusBannerMessage: String? = null
-)
+) {
+    val pelletsEaten: Int
+        get() = (totalPellets - pelletsRemaining).coerceAtLeast(0)
+
+    val stageProgress: Float
+        get() = if (totalPellets > 0) (pelletsEaten.toFloat() / totalPellets).coerceIn(0f, 1f) else 0f
+}

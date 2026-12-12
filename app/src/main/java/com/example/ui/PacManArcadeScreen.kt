@@ -1,11 +1,12 @@
 package com.example.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,6 +34,7 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -43,13 +45,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
@@ -64,8 +66,10 @@ import com.example.ui.components.ArcadeQuickDeck
 import com.example.ui.components.ArcadeSettingsSheet
 import com.example.ui.components.GameOverOverlayCard
 import com.example.ui.components.MazeCanvas
+import com.example.ui.components.MiniFruitSprite
+import com.example.ui.components.MiniPacLifeSprite
 import com.example.ui.components.PauseOverlayCard
-import com.example.ui.components.TitleAttractOverlay
+import com.example.ui.components.TitleHomeScreen
 import com.example.ui.theme.ArcadeBlack
 import com.example.ui.theme.ArcadeBorder
 import com.example.ui.theme.ArcadeSurface
@@ -75,20 +79,22 @@ import com.example.ui.theme.PacYellow
 
 @Composable
 fun PacManArcadeScreen(
-    viewModel: PacManViewModel
+    viewModel: PacManViewModel,
+    onBackToHub: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var showSettings by remember { mutableStateOf(false) }
 
-    BackHandler(enabled = showSettings || uiState.phase == GamePhase.PLAYING || uiState.phase == GamePhase.PAUSED) {
+    BackHandler(enabled = showSettings || uiState.phase != GamePhase.TITLE) {
         when {
             showSettings -> showSettings = false
             uiState.phase == GamePhase.PLAYING -> viewModel.togglePause()
             uiState.phase == GamePhase.PAUSED -> viewModel.togglePause()
+            else -> viewModel.returnToTitle()
         }
     }
 
-    BoxWithConstraints(
+    Box(
         modifier = Modifier
             .fillMaxSize()
             .background(
@@ -98,135 +104,29 @@ fun PacManArcadeScreen(
             )
             .windowInsetsPadding(WindowInsets.safeDrawing)
     ) {
-        val isWideLayout = maxWidth > maxHeight && maxWidth >= 600.dp
-
-        if (isWideLayout) {
-            Row(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 16.dp, vertical = 10.dp),
-                horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                BoxWithConstraints(
-                    modifier = Modifier
-                        .weight(1.2f)
-                        .fillMaxHeight(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    val mazeModifier = fitMazeModifier(maxWidth = maxWidth, maxHeight = maxHeight)
-                    MazeWithOverlays(
-                        uiState = uiState,
-                        viewModel = viewModel,
-                        mazeModifier = mazeModifier,
-                        onOpenSettings = {
-                            viewModel.pauseIfActive()
-                            showSettings = true
-                        }
-                    )
-                }
-
-                Column(
-                    modifier = Modifier
-                        .weight(0.9f)
-                        .widthIn(max = 360.dp)
-                        .fillMaxHeight(),
-                    verticalArrangement = Arrangement.SpaceBetween,
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    ArcadeScoreboardHeader(
-                        uiState = uiState,
-                        onToggleSound = viewModel::toggleSound,
-                        onTogglePause = viewModel::togglePause,
-                        onOpenSettings = {
-                            viewModel.pauseIfActive()
-                            showSettings = true
-                        }
-                    )
-
-                    ArcadeQuickDeck(
-                        phase = uiState.phase,
-                        fastForward = uiState.settings.fastForward,
-                        hasSavedState = uiState.hasSavedState,
-                        onTogglePause = viewModel::togglePause,
-                        onToggleFastForward = viewModel::toggleFastForward,
-                        onSaveState = viewModel::saveGameState,
-                        onLoadState = viewModel::loadGameState,
-                        onOpenSettings = {
-                            viewModel.pauseIfActive()
-                            showSettings = true
-                        }
-                    )
-
-                    if (uiState.settings.controlScheme == ControlScheme.DPAD_AND_SWIPE) {
-                        ArcadeDPad(
-                            dpadSize = uiState.settings.dpadSize,
-                            activeDirection = uiState.pacman.direction,
-                            onDirectionPress = viewModel::queueDirection
-                        )
-                    } else {
-                        Spacer(modifier = Modifier.height(8.dp))
-                    }
-                }
-            }
-        } else {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                ArcadeScoreboardHeader(
-                    uiState = uiState,
-                    onToggleSound = viewModel::toggleSound,
-                    onTogglePause = viewModel::togglePause,
-                    onOpenSettings = {
-                        viewModel.pauseIfActive()
-                        showSettings = true
-                    }
-                )
-
-                BoxWithConstraints(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    val mazeModifier = fitMazeModifier(maxWidth = maxWidth, maxHeight = maxHeight)
-                    MazeWithOverlays(
-                        uiState = uiState,
-                        viewModel = viewModel,
-                        mazeModifier = mazeModifier,
-                        onOpenSettings = {
-                            viewModel.pauseIfActive()
-                            showSettings = true
-                        }
-                    )
-                }
-
-                ArcadeQuickDeck(
-                    phase = uiState.phase,
-                    fastForward = uiState.settings.fastForward,
+        AnimatedContent(
+            targetState = uiState.phase == GamePhase.TITLE,
+            transitionSpec = { fadeIn() togetherWith fadeOut() },
+            label = "arcade_screen_transition"
+        ) { isTitle ->
+            if (isTitle) {
+                TitleHomeScreen(
+                    highScore = uiState.highScore,
                     hasSavedState = uiState.hasSavedState,
-                    onTogglePause = viewModel::togglePause,
-                    onToggleFastForward = viewModel::toggleFastForward,
-                    onSaveState = viewModel::saveGameState,
-                    onLoadState = viewModel::loadGameState,
+                    onStartGame = viewModel::startNewGame,
+                    onLoadSaved = viewModel::loadGameState,
+                    onOpenSettings = { showSettings = true },
+                    onBackToHub = onBackToHub
+                )
+            } else {
+                ArcadeCabinetPlayView(
+                    uiState = uiState,
+                    viewModel = viewModel,
                     onOpenSettings = {
                         viewModel.pauseIfActive()
                         showSettings = true
                     }
                 )
-
-                if (uiState.settings.controlScheme == ControlScheme.DPAD_AND_SWIPE) {
-                    ArcadeDPad(
-                        dpadSize = uiState.settings.dpadSize,
-                        activeDirection = uiState.pacman.direction,
-                        onDirectionPress = viewModel::queueDirection,
-                        modifier = Modifier.padding(top = 2.dp, bottom = 4.dp)
-                    )
-                }
             }
         }
 
@@ -262,10 +162,148 @@ fun PacManArcadeScreen(
     }
 }
 
-private fun fitMazeModifier(
-    maxWidth: androidx.compose.ui.unit.Dp,
-    maxHeight: androidx.compose.ui.unit.Dp
-): Modifier {
+@Composable
+private fun ArcadeCabinetPlayView(
+    uiState: GameUiState,
+    viewModel: PacManViewModel,
+    onOpenSettings: () -> Unit
+) {
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val isWideLayout = maxWidth > maxHeight && maxWidth >= 600.dp
+
+        if (isWideLayout) {
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                BoxWithConstraints(
+                    modifier = Modifier
+                        .weight(1.25f)
+                        .fillMaxHeight(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    val mazeModifier = fitMazeModifier(maxWidth = maxWidth, maxHeight = maxHeight)
+                    MazeWithOverlays(
+                        uiState = uiState,
+                        viewModel = viewModel,
+                        mazeModifier = mazeModifier,
+                        onOpenSettings = onOpenSettings
+                    )
+                }
+
+                Column(
+                    modifier = Modifier
+                        .weight(0.9f)
+                        .widthIn(max = 360.dp)
+                        .fillMaxHeight(),
+                    verticalArrangement = Arrangement.SpaceBetween,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    ArcadeScoreboardHeader(
+                        uiState = uiState,
+                        onToggleSound = viewModel::toggleSound,
+                        onTogglePause = viewModel::togglePause,
+                        onOpenSettings = onOpenSettings
+                    )
+
+                    ArcadeQuickDeck(
+                        phase = uiState.phase,
+                        fastForward = uiState.settings.fastForward,
+                        hasSavedState = uiState.hasSavedState,
+                        onTogglePause = viewModel::togglePause,
+                        onToggleFastForward = viewModel::toggleFastForward,
+                        onSaveState = viewModel::saveGameState,
+                        onLoadState = viewModel::loadGameState,
+                        onOpenSettings = onOpenSettings
+                    )
+
+                    if (uiState.settings.controlScheme == ControlScheme.DPAD_AND_SWIPE) {
+                        ArcadeDPad(
+                            dpadSize = uiState.settings.dpadSize,
+                            activeDirection = uiState.pacman.direction,
+                            onDirectionPress = viewModel::queueDirection
+                        )
+                    } else {
+                        SwipeSteerHintChip()
+                    }
+                }
+            }
+        } else {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                ArcadeScoreboardHeader(
+                    uiState = uiState,
+                    onToggleSound = viewModel::toggleSound,
+                    onTogglePause = viewModel::togglePause,
+                    onOpenSettings = onOpenSettings
+                )
+
+                BoxWithConstraints(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    val mazeModifier = fitMazeModifier(maxWidth = maxWidth, maxHeight = maxHeight)
+                    MazeWithOverlays(
+                        uiState = uiState,
+                        viewModel = viewModel,
+                        mazeModifier = mazeModifier,
+                        onOpenSettings = onOpenSettings
+                    )
+                }
+
+                ArcadeQuickDeck(
+                    phase = uiState.phase,
+                    fastForward = uiState.settings.fastForward,
+                    hasSavedState = uiState.hasSavedState,
+                    onTogglePause = viewModel::togglePause,
+                    onToggleFastForward = viewModel::toggleFastForward,
+                    onSaveState = viewModel::saveGameState,
+                    onLoadState = viewModel::loadGameState,
+                    onOpenSettings = onOpenSettings
+                )
+
+                if (uiState.settings.controlScheme == ControlScheme.DPAD_AND_SWIPE) {
+                    ArcadeDPad(
+                        dpadSize = uiState.settings.dpadSize,
+                        activeDirection = uiState.pacman.direction,
+                        onDirectionPress = viewModel::queueDirection,
+                        modifier = Modifier.padding(top = 2.dp, bottom = 2.dp)
+                    )
+                } else {
+                    SwipeSteerHintChip()
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SwipeSteerHintChip() {
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = ArcadeSurface,
+        border = BorderStroke(1.dp, ArcadeBorder)
+    ) {
+        Text(
+            text = stringResource(R.string.swipe_hint),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
+        )
+    }
+}
+
+private fun fitMazeModifier(maxWidth: Dp, maxHeight: Dp): Modifier {
     val mazeAspect = ClassicMaze.COLS.toFloat() / ClassicMaze.ROWS.toFloat()
     val containerAspect = if (maxHeight > 0.dp) maxWidth / maxHeight else mazeAspect
     return if (containerAspect > mazeAspect) {
@@ -295,15 +333,15 @@ private fun MazeWithOverlays(
 
         if (uiState.phase == GamePhase.READY) {
             Surface(
-                shape = RoundedCornerShape(10.dp),
-                color = ArcadeBlack.copy(alpha = 0.85f),
+                shape = RoundedCornerShape(12.dp),
+                color = ArcadeBlack.copy(alpha = 0.88f),
                 border = BorderStroke(1.5.dp, PacYellow)
             ) {
                 Text(
                     text = stringResource(R.string.state_ready),
                     style = MaterialTheme.typography.titleLarge,
                     color = PacYellow,
-                    modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp)
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp)
                 )
             }
         }
@@ -311,30 +349,16 @@ private fun MazeWithOverlays(
         if (uiState.phase == GamePhase.LEVEL_CLEAR) {
             Surface(
                 shape = RoundedCornerShape(12.dp),
-                color = ArcadeBlack.copy(alpha = 0.88f),
+                color = ArcadeBlack.copy(alpha = 0.90f),
                 border = BorderStroke(1.5.dp, InkyCyan)
             ) {
                 Text(
                     text = stringResource(R.string.state_level_clear),
                     style = MaterialTheme.typography.titleLarge,
                     color = InkyCyan,
-                    modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp)
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp)
                 )
             }
-        }
-
-        AnimatedVisibility(
-            visible = uiState.phase == GamePhase.TITLE,
-            enter = fadeIn(),
-            exit = fadeOut()
-        ) {
-            TitleAttractOverlay(
-                highScore = uiState.highScore,
-                hasSavedState = uiState.hasSavedState,
-                onStartGame = viewModel::startNewGame,
-                onLoadSaved = viewModel::loadGameState,
-                onOpenSettings = onOpenSettings
-            )
         }
 
         AnimatedVisibility(
@@ -348,6 +372,7 @@ private fun MazeWithOverlays(
                 onLoadState = viewModel::loadGameState,
                 hasSavedState = uiState.hasSavedState,
                 onRestart = viewModel::startNewGame,
+                onBackToTitle = viewModel::returnToTitle,
                 onOpenSettings = onOpenSettings
             )
         }
@@ -362,7 +387,8 @@ private fun MazeWithOverlays(
                 highScore = uiState.highScore,
                 level = uiState.level,
                 isNewHighScore = uiState.isNewHighScore,
-                onPlayAgain = viewModel::startNewGame
+                onPlayAgain = viewModel::startNewGame,
+                onBackToTitle = viewModel::returnToTitle
             )
         }
     }
@@ -377,7 +403,7 @@ private fun ArcadeScoreboardHeader(
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(16.dp),
         color = ArcadeSurface,
         border = BorderStroke(1.dp, ArcadeBorder)
     ) {
@@ -472,35 +498,51 @@ private fun ArcadeScoreboardHeader(
                         contentDescription = livesDesc
                     },
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
-                    val livesShown = uiState.lives.coerceAtMost(5)
-                    repeat(livesShown) {
-                        MiniPacLifeIcon()
+                    repeat(uiState.lives.coerceAtMost(5)) {
+                        MiniPacLifeSprite(modifier = Modifier.size(15.dp))
                     }
                 }
 
-                val fruitLabel = FruitType.forLevel(uiState.level).label.uppercase()
-                Text(
-                    text = "${stringResource(R.string.hud_level_label)} ${uiState.level}  •  $fruitLabel",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    MiniFruitSprite(
+                        fruitType = FruitType.forLevel(uiState.level),
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Text(
+                        text = "${stringResource(R.string.hud_level_label)} ${uiState.level} • ${
+                            stringResource(
+                                R.string.hud_pellets_progress,
+                                uiState.pelletsEaten,
+                                uiState.totalPellets
+                            )
+                        }",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
-        }
-    }
-}
 
-@Composable
-private fun MiniPacLifeIcon() {
-    Canvas(modifier = Modifier.size(16.dp)) {
-        drawArc(
-            color = PacYellow,
-            startAngle = 35f,
-            sweepAngle = 290f,
-            useCenter = true,
-            topLeft = Offset.Zero,
-            size = Size(size.width, size.height)
-        )
+            // Stage clear progress bar or Power Pellet active countdown bar
+            val powerActive = uiState.frightenedRemainingSeconds > 0f && uiState.frightenedMaxSeconds > 0f
+            val barProgress = if (powerActive) {
+                (uiState.frightenedRemainingSeconds / uiState.frightenedMaxSeconds).coerceIn(0f, 1f)
+            } else {
+                uiState.stageProgress
+            }
+            LinearProgressIndicator(
+                progress = { barProgress },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(4.dp)
+                    .clip(RoundedCornerShape(2.dp)),
+                color = if (powerActive) InkyCyan else PacYellow,
+                trackColor = ArcadeSurfaceElevated
+            )
+        }
     }
 }

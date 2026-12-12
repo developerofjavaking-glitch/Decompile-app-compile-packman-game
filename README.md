@@ -1,10 +1,10 @@
 <div align="center">
 
-[![Pac-Man Classic Arcade Banner](docs/pacman-banner.gif)](docs/pacman-banner.gif)
+[![Arcade Hub Pac-Man Banner](docs/pacman-banner.gif)](docs/pacman-banner.gif)
 
-# Pac-Man — Classic Arcade Edition
+# Arcade Hub — 6-in-1 Neon Retro Collection
 
-**A native Android rewrite of classic Pac-Man built with Kotlin, Jetpack Compose, Material Design 3, and DataStore.**
+**A native Android 6-in-1 arcade hub built with Kotlin, Jetpack Compose, Material Design 3, Navigation Compose, DataStore, and live animated GIF previews.**
 
 ![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?style=for-the-badge&logo=android&logoColor=white)
 ![Language](https://img.shields.io/badge/Language-Kotlin-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)
@@ -15,48 +15,42 @@
 
 ---
 
-## Animated Preview
+## Animated Game Previews
 
-The banner above ([`docs/pacman-banner.gif`](docs/pacman-banner.gif)) illustrates the retro neon arcade loop: Pac-Man chomping through pellets, grabbing a pulsing Power Pellet, and turning the tables on frightened ghosts.
+Every game in **Arcade Hub** ships with a real bundled animated GIF banner inside the app launcher cards (`app/src/main/assets/gifs/`) as well as in this repository (`docs/`):
 
----
-
-## Features
-
-- **Classic 28×31 Maze**: Symmetrical arcade corridors rendered on Jetpack Compose `Canvas` with neon-blue walls, wrap-around side tunnels, 240+ dots, and 4 pulsing power pellets.
-- **Four Authentic Ghost AI Personalities**: Wave-driven `SCATTER` / `CHASE` / `FRIGHTENED` / `EATEN` state machine with cornering and ghost-house respawn logic.
-- **Arcade Progression & Scoring**: Level-scaled speeds, bonus fruits (`Cherry` through `Key`), ghost-eat combo multipliers (`200 / 400 / 800 / 1600`), and an extra life awarded at `10,000` points.
-- **Synthesized 8-Bit Audio & Haptics**: Real-time procedural `AudioTrack` waveforms for intro jingle, waka-waka chomps, power pellets, ghost captures, bonus fruit chimes, and death slide, plus optional haptic pulses.
-- **Flexible Controls & Adaptive Layout**: Switch between **D-Pad + Swipe** (Compact, Standard, or Large virtual D-pad) and **Swipe Only**, toggle **1.5× Fast Forward**, and play seamlessly in both portrait and landscape/tablet layouts.
-- **Local Persistence**: High scores, settings, and mid-game **Save State / Load State** snapshots persisted locally with Jetpack DataStore.
+| Game | Animated Banner | Key Mechanics |
+| :--- | :---: | :--- |
+| **Pac-Man** | [![Pac-Man Banner](docs/pacman-banner.gif)](docs/pacman-banner.gif) | 28×31 neon maze, 4 ghost AIs, power pellets, fruits, D-pad & swipe, save/load states |
+| **Chess** | [![Chess Banner](docs/chess-banner.gif)](docs/chess-banner.gif) | Full 8×8 rules, castling, en passant, promotion dialog, undo, Alpha-Beta AI & 2P mode |
+| **Flappy Neon** | [![Flappy Neon Banner](docs/flappy-banner.gif)](docs/flappy-banner.gif) | 60 FPS gravity & tap-to-flap physics, parallax skyline, scrolling ground & glowing pipes |
+| **Tic-Tac-Toe** | [![Tic-Tac-Toe Banner](docs/tictactoe-banner.gif)](docs/tictactoe-banner.gif) | Animated stroke `X`/`O` drawing, animated win slash, Minimax AI & 2-player scoreboard |
+| **Neon Run** | [![Neon Run Banner](docs/runner-banner.gif)](docs/runner-banner.gif) | 60 FPS runner with jump/double-jump, slide under flying drones, spikes & energy coins |
+| **Turbo Race** | [![Turbo Race Banner](docs/carrace-banner.gif)](docs/carrace-banner.gif) | 3-lane highway weaving, steering tilt, exhaust flame animation, oncoming traffic & coins |
 
 ---
 
-## Ghost Cast & Scoring
+## Core Architecture & Features
 
-| Ghost | Nickname | Targeting Behavior |
-| :--- | :--- | :--- |
-| **Blinky** | Shadow | Relentless direct chaser targeting Pac-Man's current tile |
-| **Pinky** | Speedy | Ambusher targeting 4 tiles ahead of Pac-Man's direction |
-| **Inky** | Bashful | Flanking tactician using Blinky's vector relative to Pac-Man |
-| **Clyde** | Pokey | Chases from afar and retreats to his corner when within 8 tiles |
-
-- **Dot**: `10 pts`
-- **Power Pellet**: `50 pts` (frightens ghosts)
-- **Frightened Ghosts**: `200` → `400` → `800` → `1600 pts`
-- **Bonus Fruits**: `100` to `5000 pts` scaling by level
-- **Extra Life**: `10,000 pts`
+- **Unified Arcade Hub**: Responsive Material 3 card grid displaying real animated GIF previews (`ImageDecoder` / `AnimatedImageDrawable`), per-game trophy records, and global sound toggle.
+- **Synthesized 8-Bit Audio Engine**: Procedural `AudioTrack` waveforms for chomps, jumps, points, chess checks, victory fanfares, and crash effects.
+- **Local DataStore Persistence**: High scores and win counters for all 6 games, control/audio preferences, and Pac-Man mid-game snapshots saved locally on device.
+- **Edge-to-Edge & Adaptive Compose UI**: Safe-drawing window insets, portrait/tablet responsive layouts, and custom Compose Canvas animations at 60 FPS.
 
 ---
 
 ## Project Structure
 
-- `app/src/main/java/com/example/MainActivity.kt` — Edge-to-edge activity host with lifecycle auto-pause
-- `app/src/main/java/com/example/game/ClassicMaze.kt` — 28×31 maze layout, walkability, tunnel, and scatter targets
-- `app/src/main/java/com/example/game/PacManViewModel.kt` — 60 FPS game loop, ghost AI, collisions, and save/load state
-- `app/src/main/java/com/example/game/RetroSoundEngine.kt` — Procedural 8-bit `AudioTrack` sound synthesizer
-- `app/src/main/java/com/example/data/ArcadePreferencesRepository.kt` — DataStore preferences, high score, and snapshot persistence
-- `app/src/main/java/com/example/ui/` — Compose screens, `MazeCanvas`, virtual `ArcadeDPad`, and M3 settings/pause/title overlays
+- `app/src/main/java/com/example/MainActivity.kt` — Edge-to-edge `NavHost` connecting the Arcade Hub and all 6 games
+- `app/src/main/java/com/example/hub/` — `ArcadeHubScreen`, `ArcadeHubViewModel`, and route definitions
+- `app/src/main/java/com/example/game/` & `app/src/main/java/com/example/ui/` — Classic Pac-Man engine, `MazeCanvas`, sound synthesizer, and cabinet overlays
+- `app/src/main/java/com/example/games/chess/` — `ChessEngine` (legal rules + Alpha-Beta AI) and `ChessScreen`
+- `app/src/main/java/com/example/games/flappy/` — `FlappyScreen` and 60 FPS pipe physics
+- `app/src/main/java/com/example/games/tictactoe/` — `TicTacToeScreen` with Minimax AI and animated marks
+- `app/src/main/java/com/example/games/runner/` — `RunnerScreen` with jump/double-jump/slide mechanics
+- `app/src/main/java/com/example/games/carrace/` — `CarRaceScreen` with 3-lane traffic dodging and boost coins
+- `app/src/main/java/com/example/data/ArcadePreferencesRepository.kt` — DataStore scores, wins, settings, and snapshots
+- `app/src/main/assets/gifs/` & `docs/` — Bundled animated GIF banners for all 6 games
 
 ---
 
@@ -66,6 +60,6 @@ The banner above ([`docs/pacman-banner.gif`](docs/pacman-banner.gif)) illustrate
 # Build debug APK
 ./gradlew :app:assembleDebug
 
-# Run unit tests (maze reachability, tunnel wrapping, ghost gate rules)
+# Run JVM unit tests (Pac-Man maze/rules + ChessEngine rules & AI)
 ./gradlew :app:testDebugUnitTest
 ```

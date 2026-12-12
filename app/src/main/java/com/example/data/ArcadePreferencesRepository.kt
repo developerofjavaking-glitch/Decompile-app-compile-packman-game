@@ -17,10 +17,24 @@ import kotlinx.coroutines.flow.map
 
 private val Context.arcadeDataStore: DataStore<Preferences> by preferencesDataStore(name = "pacman_arcade_prefs")
 
+data class ArcadeHubScores(
+    val pacmanBest: Int = 0,
+    val chessWins: Int = 0,
+    val flappyBest: Int = 0,
+    val tictactoeWins: Int = 0,
+    val runnerBest: Int = 0,
+    val carRaceBest: Int = 0
+)
+
 class ArcadePreferencesRepository(private val context: Context) {
 
     private object Keys {
         val HIGH_SCORE = intPreferencesKey("high_score")
+        val CHESS_WINS = intPreferencesKey("chess_wins")
+        val FLAPPY_BEST = intPreferencesKey("flappy_best")
+        val TICTACTOE_WINS = intPreferencesKey("tictactoe_wins")
+        val RUNNER_BEST = intPreferencesKey("runner_best")
+        val CAR_RACE_BEST = intPreferencesKey("car_race_best")
         val SOUND_ENABLED = booleanPreferencesKey("sound_enabled")
         val VIBRATION_ENABLED = booleanPreferencesKey("vibration_enabled")
         val CONTROL_SCHEME = stringPreferencesKey("control_scheme")
@@ -31,6 +45,17 @@ class ArcadePreferencesRepository(private val context: Context) {
 
     val highScoreFlow: Flow<Int> = context.arcadeDataStore.data.map { prefs ->
         prefs[Keys.HIGH_SCORE] ?: 0
+    }
+
+    val hubScoresFlow: Flow<ArcadeHubScores> = context.arcadeDataStore.data.map { prefs ->
+        ArcadeHubScores(
+            pacmanBest = prefs[Keys.HIGH_SCORE] ?: 0,
+            chessWins = prefs[Keys.CHESS_WINS] ?: 0,
+            flappyBest = prefs[Keys.FLAPPY_BEST] ?: 0,
+            tictactoeWins = prefs[Keys.TICTACTOE_WINS] ?: 0,
+            runnerBest = prefs[Keys.RUNNER_BEST] ?: 0,
+            carRaceBest = prefs[Keys.CAR_RACE_BEST] ?: 0
+        )
     }
 
     val settingsFlow: Flow<ArcadeSettings> = context.arcadeDataStore.data.map { prefs ->
@@ -57,6 +82,45 @@ class ArcadePreferencesRepository(private val context: Context) {
             if (score > current) {
                 prefs[Keys.HIGH_SCORE] = score
             }
+        }
+    }
+
+    suspend fun updateFlappyBestIfHigher(score: Int) {
+        context.arcadeDataStore.edit { prefs ->
+            val current = prefs[Keys.FLAPPY_BEST] ?: 0
+            if (score > current) prefs[Keys.FLAPPY_BEST] = score
+        }
+    }
+
+    suspend fun updateRunnerBestIfHigher(score: Int) {
+        context.arcadeDataStore.edit { prefs ->
+            val current = prefs[Keys.RUNNER_BEST] ?: 0
+            if (score > current) prefs[Keys.RUNNER_BEST] = score
+        }
+    }
+
+    suspend fun updateCarRaceBestIfHigher(score: Int) {
+        context.arcadeDataStore.edit { prefs ->
+            val current = prefs[Keys.CAR_RACE_BEST] ?: 0
+            if (score > current) prefs[Keys.CAR_RACE_BEST] = score
+        }
+    }
+
+    suspend fun incrementChessWins() {
+        context.arcadeDataStore.edit { prefs ->
+            prefs[Keys.CHESS_WINS] = (prefs[Keys.CHESS_WINS] ?: 0) + 1
+        }
+    }
+
+    suspend fun incrementTicTacToeWins() {
+        context.arcadeDataStore.edit { prefs ->
+            prefs[Keys.TICTACTOE_WINS] = (prefs[Keys.TICTACTOE_WINS] ?: 0) + 1
+        }
+    }
+
+    suspend fun setSoundEnabled(enabled: Boolean) {
+        context.arcadeDataStore.edit { prefs ->
+            prefs[Keys.SOUND_ENABLED] = enabled
         }
     }
 
