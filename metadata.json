@@ -1,0 +1,8 @@
+{
+  "name": "Pac-Man",
+  "description": "Classic arcade Pac-Man game with authentic maze navigation, four distinct ghost AI personalities, power pellets, bonus fruits, synthesized retro sound effects, and customizable touch controls.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
