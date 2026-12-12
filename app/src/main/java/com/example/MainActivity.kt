@@ -21,6 +21,7 @@ import com.example.games.tictactoe.TicTacToeScreen
 import com.example.hub.ArcadeGameRoute
 import com.example.hub.ArcadeHubScreen
 import com.example.hub.ArcadeHubViewModel
+import com.example.hub.NativeCodeViewerScreen
 import com.example.ui.PacManArcadeScreen
 import com.example.ui.theme.PacManTheme
 
@@ -50,12 +51,20 @@ class MainActivity : ComponentActivity() {
                             scores = hubScores,
                             soundEnabled = soundEnabled,
                             onToggleSound = hubViewModel::toggleSound,
+                            onOpenCodeViewer = {
+                                navController.navigate(ArcadeGameRoute.CODE_VIEWER.route) {
+                                    launchSingleTop = true
+                                }
+                            },
                             onOpenGame = { target ->
                                 navController.navigate(target.route) {
                                     launchSingleTop = true
                                 }
                             }
                         )
+                    }
+                    composable(ArcadeGameRoute.CODE_VIEWER.route) {
+                        NativeCodeViewerScreen(onBack = { navController.popBackStack() })
                     }
                     composable(ArcadeGameRoute.PACMAN.route) {
                         PacManArcadeScreen(

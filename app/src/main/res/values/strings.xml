@@ -6,6 +6,10 @@
     <string name="hub_best_score">BEST: %1$d</string>
     <string name="hub_wins_count">WINS: %1$d</string>
     <string name="action_back_to_hub">Back to Arcade Hub</string>
+    <string name="action_view_cpp_code">View C and C++ asset code</string>
+    <string name="code_viewer_title">C / C++ CODE</string>
+    <string name="action_copy_code">Copy source code</string>
+    <string name="code_copied">COPIED!</string>
 
     <string name="game_pacman_title">Pac-Man</string>
     <string name="game_pacman_desc">28x31 neon maze, 4 ghost AIs, power pellets &amp; save states</string>

@@ -59,6 +59,7 @@ Every game in **Arcade Hub — Multiplayer Game Collection** ships with its own 
 - `app/src/main/java/com/example/games/carrace/` — `CarRaceScreen` with 3-lane traffic dodging and boost coins
 - `app/src/main/java/com/example/data/ArcadePreferencesRepository.kt` — DataStore scores, wins, settings, and snapshots
 - `app/src/main/assets/gifs/` & `docs/` — Bundled animated GIF banners for all 6 games
+- `app/src/main/assets/native_code/` — Simple C99 (`.c`) & C++17 (`.cpp`) game source files (`tictactoe.c`, `flappy_physics.c`, `runner_game.c`, `pacman_engine.cpp`, `chess_ai.cpp`, `car_race.cpp`, `arcade_native.h`), viewable in-app via the `</>` code viewer button
 
 ---
 

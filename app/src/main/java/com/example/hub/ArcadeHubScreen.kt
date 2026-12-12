@@ -27,6 +27,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.DirectionsRun
 import androidx.compose.material.icons.automirrored.rounded.VolumeOff
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.DirectionsCar
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.FlutterDash
@@ -72,7 +73,8 @@ enum class ArcadeGameRoute(val route: String) {
     FLAPPY("flappy"),
     TICTACTOE("tictactoe"),
     RUNNER("runner"),
-    CAR_RACE("carrace")
+    CAR_RACE("carrace"),
+    CODE_VIEWER("code_viewer")
 }
 
 private data class HubGameCardModel(
@@ -91,6 +93,7 @@ fun ArcadeHubScreen(
     scores: ArcadeHubScores,
     soundEnabled: Boolean,
     onToggleSound: () -> Unit,
+    onOpenCodeViewer: () -> Unit,
     onOpenGame: (ArcadeGameRoute) -> Unit
 ) {
     val games = listOf(
@@ -193,19 +196,31 @@ fun ArcadeHubScreen(
                         color = InkyCyan
                     )
                 }
-                IconButton(
-                    onClick = onToggleSound,
-                    modifier = Modifier.testTag("hub_sound_button")
-                ) {
-                    Icon(
-                        imageVector = if (soundEnabled) {
-                            Icons.AutoMirrored.Rounded.VolumeUp
-                        } else {
-                            Icons.AutoMirrored.Rounded.VolumeOff
-                        },
-                        contentDescription = stringResource(R.string.action_sound_toggle),
-                        tint = if (soundEnabled) PacYellow else MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(
+                        onClick = onOpenCodeViewer,
+                        modifier = Modifier.testTag("hub_code_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Code,
+                            contentDescription = stringResource(R.string.action_view_cpp_code),
+                            tint = InkyCyan
+                        )
+                    }
+                    IconButton(
+                        onClick = onToggleSound,
+                        modifier = Modifier.testTag("hub_sound_button")
+                    ) {
+                        Icon(
+                            imageVector = if (soundEnabled) {
+                                Icons.AutoMirrored.Rounded.VolumeUp
+                            } else {
+                                Icons.AutoMirrored.Rounded.VolumeOff
+                            },
+                            contentDescription = stringResource(R.string.action_sound_toggle),
+                            tint = if (soundEnabled) PacYellow else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
             }
         }
